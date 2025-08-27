@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prática de Português (B1-B2)</title>
+    
+    <!-- Tailwind CSS para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts para una tipografía elegante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Iconos para una mejor interfaz -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Estilos personalizados para complementar Tailwind */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8; /* Un fondo suave y neutro */
+        }
+
+        /* Estilo para el efecto de "cristal esmerilado" */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Animación para la aparición de los elementos */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos para los botones de opciones */
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Estilos para las respuestas */
+        .correct {
+            background-color: #22c55e !important; /* Verde Tailwind */
+            color: white !important;
+            border-color: #16a34a !important;
+        }
+        .incorrect {
+            background-color: #ef4444 !important; /* Rojo Tailwind */
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100">
+
+    <main id="quiz-container" class="w-full max-w-2xl mx-auto">
+        
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="glass-card text-center p-8 rounded-2xl shadow-lg fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Prática de Português</h1>
+            <p class="text-lg text-gray-600 mb-6">Nível B1-B2</p>
+            <p class="text-gray-700 mb-8">Testa os teus conhecimentos com exercícios de múltipla escolha. Boa sorte!</p>
+            <button id="start-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-blue-700 transition-colors duration-300 shadow-md">
+                Começar
+            </button>
+        </div>
+
+        <!-- Contenedor del Quiz (inicialmente oculto) -->
+        <div id="quiz-screen" class="hidden">
+            <header class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Exercício de Português</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="progress-text" class="text-lg font-semibold text-gray-700"></div>
+                    <div id="score" class="text-lg font-semibold text-blue-600 bg-white px-4 py-2 rounded-lg shadow-sm">
+                        <i class="fas fa-star text-yellow-400"></i> Pontos: 0
+                    </div>
+                </div>
+            </header>
+
+            <div id="exercise-card" class="glass-card p-8 rounded-2xl shadow-lg fade-in">
+                <!-- El contenido del ejercicio se insertará aquí con JS -->
+                <p id="question-text" class="text-xl text-gray-800 font-semibold mb-6 text-center"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Las opciones se insertarán aquí con JS -->
+                </div>
+                <div id="feedback" class="mt-6 text-center font-bold text-lg"></div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button id="next-btn" class="bg-gray-800 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-gray-900 transition-colors duration-300 shadow-md hidden">
+                    Próximo <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla Final (inicialmente oculta) -->
+        <div id="end-screen" class="glass-card text-center p-10 rounded-2xl shadow-lg hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Parabéns!</h2>
+            <p class="text-xl text-gray-700 mb-6">Completaste o exercício.</p>
+            <div class="text-2xl font-bold text-blue-700 mb-8">
+                Pontuação Final: <span id="final-score"></span>
+            </div>
+            <button id="restart-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-blue-700 transition-colors duration-300 shadow-md">
+                Tentar Novamente
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // --- PREGUNTAS DEL QUIZ ---
+        // Estructura de datos con las preguntas, opciones y respuesta correcta.
+        // Puedes añadir fácilmente más preguntas aquí.
+        const questions = [
+            {
+                question: "Eu interesso-me ______ música clássica.",
+                options: ["por", "com", "em", "de"],
+                answer: "por"
+            },
+            {
+                question: "Espero que tu ______ um bom dia.",
+                options: ["tens", "tenhas", "tinhas", "terás"],
+                answer: "tenhas"
+            },
+            {
+                question: "Se eu ______ mais tempo, viajaria pelo mundo.",
+                options: ["tinha", "terei", "tivesse", "tenho"],
+                answer: "tivesse"
+            },
+            {
+                question: "Ele chegou atrasado, mas ______ a tempo de ver o final do filme.",
+                options: ["ainda", "já", "nunca", "pois"],
+                answer: "ainda"
+            },
+            {
+                question: "A sua ______ foi uma surpresa para todos. (DECIDIR)",
+                options: ["decisão", "decidido", "decididamente", "decidir"],
+                answer: "decisão"
+            },
+            {
+                question: "É preciso que vocês ______ atenção à explicação.",
+                options: ["prestam", "prestaram", "prestem", "prestarão"],
+                answer: "prestem"
+            },
+            {
+                question: "Não gosto ______ pessoas que falam muito alto.",
+                options: ["das", "nas", "pelas", "às"],
+                answer: "das"
+            },
+            {
+                question: "O livro ______ li na semana passada era muito interessante.",
+                options: ["que", "quem", "cujo", "onde"],
+                answer: "que"
+            },
+            {
+                question: "Apesar ______ chuva, fomos passear no parque.",
+                options: ["de", "da", "pela", "com a"],
+                answer: "da"
+            },
+            {
+                question: "Ele agiu com muita ______. (SENSATO)",
+                options: ["sensatez", "sensível", "sentido", "sensatamente"],
+                answer: "sensatez"
+            }
+        ];
+
+        // --- REFERENCIAS A ELEMENTOS DEL DOM ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const scoreElement = document.getElementById('score');
+        const progressText = document.getElementById('progress-text');
+        const finalScoreElement = document.getElementById('final-score');
+
+        // --- VARIABLES DE ESTADO DEL QUIZ ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        // --- FUNCIONES DEL QUIZ ---
+
+        // Función para barajar las preguntas
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        // Función para iniciar el quiz
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            endScreen.classList.add('hidden');
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            shuffledQuestions = shuffle([...questions]); // Barajamos una copia
+            updateScore();
+            displayQuestion();
+        }
+
+        // Función para mostrar la pregunta actual
+        function displayQuestion() {
+            // Limpiamos el contenido anterior
+            optionsContainer.innerHTML = '';
+            feedback.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            
+            // Obtenemos la pregunta actual
+            const question = shuffledQuestions[currentQuestionIndex];
+            
+            // Mostramos el texto de la pregunta
+            questionText.textContent = question.question;
+            
+            // Actualizamos el progreso
+            progressText.textContent = `Pergunta ${currentQuestionIndex + 1} de ${shuffledQuestions.length}`;
+
+            // Creamos los botones de opciones
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'rounded-lg', 'border-2', 'border-gray-300', 'bg-white', 'text-gray-700', 'font-semibold', 'text-left');
+                button.onclick = () => selectAnswer(button, option, question.answer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Función para manejar la selección de una respuesta
+        function selectAnswer(button, selectedOption, correctAnswer) {
+            const allOptions = optionsContainer.querySelectorAll('.option-btn');
+            
+            // Deshabilitamos todos los botones para evitar múltiples respuestas
+            allOptions.forEach(btn => {
+                btn.disabled = true;
+                // Mostramos cuál era la respuesta correcta
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // Comprobamos si la respuesta es correcta
+            if (selectedOption === correctAnswer) {
+                score++;
+                feedback.textContent = 'Correto! 🎉';
+                feedback.style.color = '#22c55e';
+                button.classList.add('correct');
+            } else {
+                feedback.textContent = `Incorreto. A resposta certa é "${correctAnswer}".`;
+                feedback.style.color = '#ef4444';
+                button.classList.add('incorrect');
+            }
+            
+            updateScore();
+            nextBtn.classList.remove('hidden'); // Mostramos el botón para ir a la siguiente
+        }
+
+        // Función para actualizar la puntuación
+        function updateScore() {
+            scoreElement.innerHTML = `<i class="fas fa-star text-yellow-400"></i> Pontos: ${score}`;
+        }
+
+        // Función para ir a la siguiente pregunta o finalizar el quiz
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                displayQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // Función para mostrar la pantalla final
+        function showEndScreen() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.add('fade-in');
+            finalScoreElement.textContent = `${score} / ${shuffledQuestions.length}`;
+        }
+
+        // --- EVENT LISTENERS ---
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+    </script>
+</body>
+</html>
